@@ -8,12 +8,12 @@ import { ErrorDeConstruccion } from '../lib/errores.js';
 import { raizTemporal, escribirEntrada, entrada, HOY } from './ayudas.js';
 
 const ARCHIVO = '2026-11-01-una-entrada.md';
-const RUTA = `contenido/ejemplo/entradas/${ARCHIVO}`;
+const RUTA = `ejemplo/contenido/entradas/${ARCHIVO}`;
 
 // Construye y devuelve la lista de problemas; falla si la construcción no se detuvo.
 function problemasDe(raiz) {
   try {
-    construir({ sitio: 'ejemplo', raiz, hoy: HOY });
+    construir({ sitio: 'ejemplo', base: raiz, hoy: HOY });
   } catch (e) {
     assert.ok(e instanceof ErrorDeConstruccion, `error inesperado: ${e.stack}`);
     assert.ok(!fs.existsSync(path.join(raiz, 'ejemplo', '_publico')), 'no tiene que publicar nada');
@@ -54,7 +54,7 @@ test('fecha con otro formato o inexistente', () => {
 
 test('sitio que no coincide con la carpeta', () => {
   assert.deepEqual(conEntrada(ARCHIVO, entrada({ sitio: 'otro' })), [
-    `${RUTA}: el campo sitio dice «otro» pero el archivo está en la carpeta de «ejemplo».`,
+    `${RUTA}: el campo sitio dice «otro» pero este sitio es «ejemplo».`,
   ]);
 });
 
@@ -112,7 +112,7 @@ test('junta todos los problemas en una sola pasada', () => {
 test('un borrador incompleto avisa pero no detiene', () => {
   const raiz = raizTemporal();
   escribirEntrada(raiz, ARCHIVO, entrada({ extra: 'borrador: true', cuerpo: '' }));
-  const r = construir({ sitio: 'ejemplo', raiz, hoy: HOY });
+  const r = construir({ sitio: 'ejemplo', base: raiz, hoy: HOY });
   assert.equal(r.publicadas.length, 0);
   assert.match(r.avisos.join('\n'), /el cuerpo está vacío/);
 });

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Punto de entrada: node generador/construir.js <sitio> [--servir]
+// Punto de entrada: generador-blog [carpeta-del-sitio] [--contenido=carpeta] [--servir]
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ErrorDeConstruccion } from './lib/errores.js';
@@ -13,10 +14,9 @@ import { generarFeed } from './lib/feed.js';
 import { servir, vigilar } from './lib/servir.js';
 import { hoyEn, fechaLarga } from './lib/texto.js';
 
-const RAIZ_POR_DEFECTO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // Completa cada entrada con su HTML, su resumen y su autora, y junta los avisos.
-function prepararEntradas(raiz, sitio, publicadas, avisos) {
+function prepararEntradas(sitio, carpetaContenido, publicadas, avisos) {
   for (const entrada of publicadas) {
     const { html, traiaH1, saltaNiveles } = convertirCuerpo(entrada.cuerpo);
     entrada.html = html;
@@ -33,7 +33,7 @@ function prepararEntradas(raiz, sitio, publicadas, avisos) {
     const imagenes = [...html.matchAll(/<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
     if (entrada.portada) imagenes.unshift(entrada.portada);
     for (const direccion of new Set(imagenes)) {
-      if (existeImagen(raiz, sitio, direccion) === false) {
+      if (existeImagen(sitio, carpetaContenido, direccion) === false) {
         avisos.push(`${entrada.archivo}: la imagen ${direccion} no existe.`);
       }
     }
@@ -42,12 +42,18 @@ function prepararEntradas(raiz, sitio, publicadas, avisos) {
 
 // «hoy» (AAAA-MM-DD) se puede fijar desde afuera para las pruebas.
 // Con escribir: false valida y genera todo en memoria, sin tocar _publico/.
-export function construir({ sitio: id, raiz = RAIZ_POR_DEFECTO, hoy, escribir = true }) {
-  const sitio = leerSitio(raiz, id);
+//
+// sitio: la carpeta del sitio (la que tiene _blog/). Por defecto, la carpeta actual.
+// contenido: la carpeta con entradas/ e imagenes/. Por defecto, <sitio>/contenido.
+// base: la carpeta desde la que se resuelven esas rutas y se nombran los archivos en los mensajes.
+export function construir({ sitio: carpetaSitio = '.', contenido, base = process.cwd(), hoy, escribir = true } = {}) {
+  const nombrar = (archivo) => path.relative(base, archivo).split(path.sep).join('/') || '.';
+  const sitio = leerSitio(path.resolve(base, carpetaSitio), nombrar);
+  const carpetaContenido = contenido ? path.resolve(base, contenido) : path.join(sitio.carpeta, 'contenido');
   const dia = hoy ?? hoyEn(sitio.config.zona_horaria);
-  const { publicadas, borradores, futuras, avisos } = leerEntradas(raiz, id, dia);
+  const { publicadas, borradores, futuras, avisos } = leerEntradas(carpetaContenido, sitio.id, dia, nombrar);
 
-  prepararEntradas(raiz, sitio, publicadas, avisos);
+  prepararEntradas(sitio, carpetaContenido, publicadas, avisos);
   const etiquetas = agruparEtiquetas(publicadas);
 
   // Todo se genera en memoria antes de escribir: si algo falla, no se publica nada.
@@ -82,12 +88,12 @@ export function construir({ sitio: id, raiz = RAIZ_POR_DEFECTO, hoy, escribir = 
 
   archivos.set('blog/feed.xml', generarFeed(sitio, publicadas));
 
-  if (escribir) avisos.push(...publicar(raiz, sitio, archivos));
+  if (escribir) avisos.push(...publicar(sitio, carpetaContenido, archivos, nombrar));
 
-  return { sitio, hoy: dia, publicadas, borradores, futuras, etiquetas, archivos, avisos };
+  return { sitio, carpetaContenido, salida: nombrar(path.join(sitio.carpeta, '_publico')), hoy: dia, publicadas, borradores, futuras, etiquetas, archivos, avisos };
 }
 
-function informar(id, r) {
+function informar(r) {
   console.log(`Sitio «${r.sitio.config.nombre}», hoy es ${fechaLarga(r.hoy)}.`);
   console.log(`Entradas publicadas: ${r.publicadas.length}`);
   for (const e of r.publicadas) console.log(`  ${e.fecha}  /blog/${e.direccion}/  ${e.titulo}`);
@@ -99,39 +105,49 @@ function informar(id, r) {
     console.log('\nAvisos:');
     for (const a of r.avisos) console.log(`  ${a}`);
   }
-  console.log(`\nListo: ${id}/_publico/ (${r.archivos.size} archivos generados en blog/)`);
+  console.log(`\nListo: ${r.salida}/ (${r.archivos.size} archivos generados en blog/)`);
 }
 
-// Construye e informa. Devuelve false si hubo errores en las entradas o en el sitio.
-function intentar(id) {
+// Construye e informa. Devuelve el resultado, o null si hubo errores en las entradas o en el sitio.
+function intentar(opciones) {
   try {
-    informar(id, construir({ sitio: id }));
-    return true;
+    const r = construir(opciones);
+    informar(r);
+    return r;
   } catch (e) {
     if (!(e instanceof ErrorDeConstruccion)) throw e;
     console.error('No se publicó nada. Hay que corregir esto:\n');
     for (const p of e.problemas) console.error(`  ${p}`);
-    return false;
+    return null;
   }
 }
 
+const USO = `Uso: generador-blog [carpeta-del-sitio] [--contenido=carpeta] [--servir] [--puerto=4321]
+
+  carpeta-del-sitio   la carpeta que tiene _blog/. Si no se indica, la carpeta actual.
+  --contenido=...     la carpeta con entradas/ e imagenes/. Si no se indica, <sitio>/contenido.
+  --servir            construye y abre una vista previa local.`;
+
 async function principal() {
   const args = process.argv.slice(2);
-  const id = args.find((a) => !a.startsWith('--'));
-  const opciones = args.filter((a) => a.startsWith('--'));
-  const desconocida = opciones.find((o) => o !== '--servir' && !/^--puerto=\d+$/.test(o));
-  if (!id || desconocida) {
-    if (desconocida) console.error(`No conozco la opción ${desconocida}.`);
-    console.error('Uso: node generador/construir.js <sitio> [--servir] [--puerto=4321]');
+  const sueltos = args.filter((a) => !a.startsWith('--'));
+  const banderas = args.filter((a) => a.startsWith('--'));
+  const desconocida = banderas.find((o) => o !== '--servir' && !/^--puerto=\d+$/.test(o) && !/^--contenido=.+$/.test(o));
+  if (sueltos.length > 1 || desconocida) {
+    if (desconocida) console.error(`No conozco la opción ${desconocida}.\n`);
+    console.error(USO);
     process.exit(1);
   }
+  const valor = (nombre) => banderas.find((o) => o.startsWith(`--${nombre}=`))?.slice(nombre.length + 3);
+  const opciones = { sitio: sueltos[0] ?? '.', contenido: valor('contenido') };
 
-  if (!intentar(id)) process.exit(1);
-  if (!opciones.includes('--servir')) return;
+  const primera = intentar(opciones);
+  if (!primera) process.exit(1);
+  if (!banderas.includes('--servir')) return;
 
-  const puerto = Number(opciones.find((o) => o.startsWith('--puerto='))?.split('=')[1] ?? 4321);
+  const puerto = Number(valor('puerto') ?? 4321);
   try {
-    await servir(path.join(RAIZ_POR_DEFECTO, id, '_publico'), puerto);
+    await servir(path.join(primera.sitio.carpeta, '_publico'), puerto);
   } catch (e) {
     if (e.code !== 'EADDRINUSE') throw e;
     console.error(`\nEl puerto ${puerto} ya está en uso. Probá con otro: --puerto=${puerto + 1}`);
@@ -139,12 +155,13 @@ async function principal() {
   }
   console.log(`\nVista previa: http://localhost:${puerto}/blog/`);
   console.log('Se reconstruye sola cuando guardás un cambio. Para cerrarla: Ctrl+C.');
-  vigilar([path.join(RAIZ_POR_DEFECTO, id), path.join(RAIZ_POR_DEFECTO, 'contenido', id)], () => {
+  vigilar([primera.sitio.carpeta, primera.carpetaContenido], () => {
     console.log('\n— Cambio detectado, reconstruyendo —');
-    intentar(id);
+    intentar(opciones);
   });
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// realpath: cuando se instala como paquete, el comando llega por un enlace.
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await principal();
 }

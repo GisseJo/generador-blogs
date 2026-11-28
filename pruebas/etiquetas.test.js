@@ -7,7 +7,7 @@ import { RAIZ, HOY, raizTemporal, escribirEntrada, entrada } from './ayudas.js';
 const enlacesTarjeta = (html) => [...html.matchAll(/class="blog-tarjeta" href="([^"]+)"/g)].map((m) => m[1]);
 
 test('etiquetas que solo difieren en mayúsculas o acentos son la misma', () => {
-  const { archivos, etiquetas } = construir({ sitio: 'ejemplo', raiz: RAIZ, hoy: HOY, escribir: false });
+  const { archivos, etiquetas } = construir({ sitio: 'ejemplo', base: RAIZ, hoy: HOY, escribir: false });
   assert.deepEqual(etiquetas.map((t) => t.direccion), ['guia', 'pruebas']);
 
   const html = archivos.get('blog/etiqueta/guia/index.html');
@@ -20,7 +20,7 @@ test('etiquetas que solo difieren en mayúsculas o acentos son la misma', () => 
 });
 
 test('las etiquetas de borradores y de entradas futuras no generan página', () => {
-  const { archivos } = construir({ sitio: 'ejemplo', raiz: RAIZ, hoy: HOY, escribir: false });
+  const { archivos } = construir({ sitio: 'ejemplo', base: RAIZ, hoy: HOY, escribir: false });
   assert.ok(!archivos.has('blog/etiqueta/secreta/index.html'));
   assert.ok(!archivos.has('blog/etiqueta/porvenir/index.html'));
 });
@@ -28,7 +28,7 @@ test('las etiquetas de borradores y de entradas futuras no generan página', () 
 test('la dirección de la etiqueta va en minúsculas, sin acentos y con guiones', () => {
   const raiz = raizTemporal();
   escribirEntrada(raiz, '2026-11-01-a.md', entrada({ extra: 'etiquetas: [Historia Oral, Año Nuevo]' }));
-  const { archivos } = construir({ sitio: 'ejemplo', raiz, hoy: HOY, escribir: false });
+  const { archivos } = construir({ sitio: 'ejemplo', base: raiz, hoy: HOY, escribir: false });
   assert.ok(archivos.has('blog/etiqueta/historia-oral/index.html'));
   assert.ok(archivos.has('blog/etiqueta/ano-nuevo/index.html'));
   assert.match(archivos.get('blog/a/index.html'), /<a class="blog-etiqueta" href="\/blog\/etiqueta\/historia-oral\/">Historia Oral<\/a>/);
@@ -37,7 +37,7 @@ test('la dirección de la etiqueta va en minúsculas, sin acentos y con guiones'
 test('una etiqueta repetida en la misma entrada cuenta una sola vez', () => {
   const raiz = raizTemporal();
   escribirEntrada(raiz, '2026-11-01-a.md', entrada({ extra: 'etiquetas: [archivo, Archivo]' }));
-  const { archivos } = construir({ sitio: 'ejemplo', raiz, hoy: HOY, escribir: false });
+  const { archivos } = construir({ sitio: 'ejemplo', base: raiz, hoy: HOY, escribir: false });
   assert.equal(enlacesTarjeta(archivos.get('blog/etiqueta/archivo/index.html')).length, 1);
   assert.equal(archivos.get('blog/a/index.html').match(/class="blog-etiqueta"/g).length, 1);
 });
@@ -48,7 +48,7 @@ test('las páginas de etiqueta se paginan igual que la lista', () => {
     const dia = String(i).padStart(2, '0');
     escribirEntrada(raiz, `2026-10-${dia}-e-${dia}.md`, entrada({ fecha: `2026-10-${dia}`, extra: 'etiquetas: [archivo]' }));
   }
-  const { archivos } = construir({ sitio: 'ejemplo', raiz, hoy: HOY, escribir: false });
+  const { archivos } = construir({ sitio: 'ejemplo', base: raiz, hoy: HOY, escribir: false });
   const p1 = archivos.get('blog/etiqueta/archivo/index.html');
   const p2 = archivos.get('blog/etiqueta/archivo/pagina/2/index.html');
   assert.equal(enlacesTarjeta(p1).length, 10);

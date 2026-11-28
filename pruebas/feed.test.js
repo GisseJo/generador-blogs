@@ -32,7 +32,7 @@ function direccionesDe(xml) {
 }
 
 test('feed de ejemplo: XML bien formado y estructura RSS 2.0', () => {
-  const { archivos } = construir({ sitio: 'ejemplo', raiz: RAIZ, hoy: HOY, escribir: false });
+  const { archivos } = construir({ sitio: 'ejemplo', base: RAIZ, hoy: HOY, escribir: false });
   const xml = archivos.get('blog/feed.xml');
   const elementos = revisarXml(xml);
   assert.deepEqual(elementos.slice(0, 2), ['rss', 'channel']);
@@ -46,7 +46,7 @@ test('feed de ejemplo: XML bien formado y estructura RSS 2.0', () => {
 });
 
 test('feed de ejemplo: no contiene direcciones relativas', () => {
-  const { archivos } = construir({ sitio: 'ejemplo', raiz: RAIZ, hoy: HOY, escribir: false });
+  const { archivos } = construir({ sitio: 'ejemplo', base: RAIZ, hoy: HOY, escribir: false });
   const direcciones = direccionesDe(archivos.get('blog/feed.xml'));
   assert.ok(direcciones.length > 5);
   for (const d of direcciones) assert.match(d, /^https:\/\/ejemplo\.test\//, `dirección relativa: ${d}`);
@@ -56,7 +56,7 @@ test('feed de ejemplo: no contiene direcciones relativas', () => {
 });
 
 test('feed: ni borradores ni entradas con fecha futura', () => {
-  const { archivos } = construir({ sitio: 'ejemplo', raiz: RAIZ, hoy: HOY, escribir: false });
+  const { archivos } = construir({ sitio: 'ejemplo', base: RAIZ, hoy: HOY, escribir: false });
   const xml = archivos.get('blog/feed.xml');
   assert.doesNotMatch(xml, /borrador|fecha futura|un-borrador|entrada-futura/i);
 });
@@ -67,7 +67,7 @@ test('feed: solo las 20 entradas más recientes', () => {
     const dia = String(i).padStart(2, '0');
     escribirEntrada(raiz, `2026-10-${dia}-entrada-${dia}.md`, entrada({ titulo: `Entrada ${dia}`, fecha: `2026-10-${dia}` }));
   }
-  const xml = construir({ sitio: 'ejemplo', raiz, hoy: HOY, escribir: false }).archivos.get('blog/feed.xml');
+  const xml = construir({ sitio: 'ejemplo', base: raiz, hoy: HOY, escribir: false }).archivos.get('blog/feed.xml');
   revisarXml(xml);
   const titulos = [...xml.matchAll(/<item>\s*<title>([^<]+)</g)].map((m) => m[1]);
   assert.equal(titulos.length, 20);
@@ -77,14 +77,14 @@ test('feed: solo las 20 entradas más recientes', () => {
 
 test('feed: blog vacío y caracteres especiales siguen dando XML bien formado', () => {
   const vacio = raizTemporal();
-  revisarXml(construir({ sitio: 'ejemplo', raiz: vacio, hoy: HOY, escribir: false }).archivos.get('blog/feed.xml'));
+  revisarXml(construir({ sitio: 'ejemplo', base: vacio, hoy: HOY, escribir: false }).archivos.get('blog/feed.xml'));
 
   const raiz = raizTemporal();
   escribirEntrada(raiz, '2026-11-01-rara.md', entrada({
     titulo: '"Tom & Jerry <3"',
     cuerpo: 'Un cierre de CDATA ]]> en el texto, un & suelto y `<code>`.\n\n[relativo](otra/) y [ancla](#x) y ![img](imagenes/a.png)',
   }));
-  const xml = construir({ sitio: 'ejemplo', raiz, hoy: HOY, escribir: false }).archivos.get('blog/feed.xml');
+  const xml = construir({ sitio: 'ejemplo', base: raiz, hoy: HOY, escribir: false }).archivos.get('blog/feed.xml');
   revisarXml(xml);
   assert.match(xml, /<title>Tom &amp; Jerry &lt;3<\/title>/);
   assert.deepEqual(direccionesDe(xml).filter((d) => d.includes('/rara/')), [

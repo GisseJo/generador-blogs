@@ -2,18 +2,26 @@
   "name": "generador-blog",
   "version": "1.0.0",
   "description": "Generador común de páginas de blog a partir de entradas en Markdown.",
-  "private": true,
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "construir": "node construir.js",
+    "ejemplo": "node construir.js ejemplo --servir",
     "test": "node --test"
   },
   "dependencies": {
     "markdown-it": "15.0.3",
     "markdown-it-footnote": "4.0.0",
     "yaml": "2.9.1"
-  }
+  },
+  "bin": {
+    "generador-blog": "construir.js"
+  },
+  "main": "construir.js",
+  "files": [
+    "construir.js",
+    "lib/"
+  ],
+  "license": "UNLICENSED"
 }

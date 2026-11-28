@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const HOY = '2026-11-28';
 
 // Crea una raíz temporal con ejemplo/ (sin entradas) y devuelve su ruta.
@@ -12,15 +12,15 @@ export function raizTemporal() {
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'generador-blog-'));
   fs.cpSync(path.join(RAIZ, 'ejemplo'), path.join(raiz, 'ejemplo'), {
     recursive: true,
-    filter: (origen) => path.basename(origen) !== '_publico',
+    filter: (origen) => !['_publico', 'contenido'].includes(path.basename(origen)),
   });
-  fs.mkdirSync(path.join(raiz, 'contenido', 'ejemplo', 'entradas'), { recursive: true });
-  fs.mkdirSync(path.join(raiz, 'contenido', 'ejemplo', 'imagenes'), { recursive: true });
+  fs.mkdirSync(path.join(raiz, 'ejemplo', 'contenido', 'entradas'), { recursive: true });
+  fs.mkdirSync(path.join(raiz, 'ejemplo', 'contenido', 'imagenes'), { recursive: true });
   return raiz;
 }
 
 export function escribirEntrada(raiz, nombre, contenido) {
-  fs.writeFileSync(path.join(raiz, 'contenido', 'ejemplo', 'entradas', nombre), contenido);
+  fs.writeFileSync(path.join(raiz, 'ejemplo', 'contenido', 'entradas', nombre), contenido);
 }
 
 // Una entrada válida mínima; «campos» pisa o agrega líneas del encabezado.

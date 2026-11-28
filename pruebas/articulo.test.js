@@ -5,7 +5,7 @@ import { construir } from '../construir.js';
 import { convertirCuerpo, resumenDesde } from '../lib/markdown.js';
 import { RAIZ, HOY, raizTemporal, escribirEntrada, entrada } from './ayudas.js';
 
-const ejemplo = construir({ sitio: 'ejemplo', raiz: RAIZ, hoy: HOY, escribir: false });
+const ejemplo = construir({ sitio: 'ejemplo', base: RAIZ, hoy: HOY, escribir: false });
 const pagina = (direccion) => ejemplo.archivos.get(`blog/${direccion}/index.html`);
 const principal = (html) => /<main>[\s\S]*<\/main>/.exec(html)[0];
 
@@ -91,7 +91,7 @@ test('vecinas: anterior es la más antigua inmediata y siguiente la más nueva',
 test('una sola entrada: se omite todo el nav de vecinas', () => {
   const raiz = raizTemporal();
   escribirEntrada(raiz, '2026-11-01-sola.md', entrada());
-  const r = construir({ sitio: 'ejemplo', raiz, hoy: HOY, escribir: false });
+  const r = construir({ sitio: 'ejemplo', base: raiz, hoy: HOY, escribir: false });
   assert.doesNotMatch(r.archivos.get('blog/sola/index.html'), /blog-vecinas/);
 });
 
@@ -125,7 +125,7 @@ test('un h1 en el cuerpo se baja a h2 y se avisa', () => {
 
   const raiz = raizTemporal();
   escribirEntrada(raiz, '2026-11-01-con-h1.md', entrada({ cuerpo: '# Título\n\nTexto.' }));
-  const { avisos } = construir({ sitio: 'ejemplo', raiz, hoy: HOY, escribir: false });
+  const { avisos } = construir({ sitio: 'ejemplo', base: raiz, hoy: HOY, escribir: false });
   assert.match(avisos.join('\n'), /2026-11-01-con-h1\.md: el cuerpo trae un título de primer nivel/);
 });
 
@@ -137,7 +137,7 @@ test('HTML escrito a mano se conserva y sus imágenes llevan carga diferida', ()
 test('una imagen que no existe es un aviso, no un error', () => {
   const raiz = raizTemporal();
   escribirEntrada(raiz, '2026-11-01-sin-imagen.md', entrada({ cuerpo: '![Algo](/blog/imagenes/no-esta.jpg)' }));
-  const { avisos, publicadas } = construir({ sitio: 'ejemplo', raiz, hoy: HOY, escribir: false });
+  const { avisos, publicadas } = construir({ sitio: 'ejemplo', base: raiz, hoy: HOY, escribir: false });
   assert.equal(publicadas.length, 1);
   assert.match(avisos.join('\n'), /2026-11-01-sin-imagen\.md: la imagen \/blog\/imagenes\/no-esta\.jpg no existe\./);
 });

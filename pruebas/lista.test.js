@@ -9,7 +9,7 @@ const clasesBlog = (html) => [...html.matchAll(/<[a-z0-9]+ [^>]*class="(blog-[^"
 const enlacesTarjeta = (html) => [...html.matchAll(/class="blog-tarjeta" href="([^"]+)"/g)].map((m) => m[1]);
 
 test('lista de ejemplo: clases, orden y anidado del esqueleto', () => {
-  const { archivos } = construir({ sitio: 'ejemplo', raiz: RAIZ, hoy: HOY, escribir: false });
+  const { archivos } = construir({ sitio: 'ejemplo', base: RAIZ, hoy: HOY, escribir: false });
   const html = principal(archivos.get('blog/index.html'));
 
   assert.deepEqual(clasesBlog(html), [
@@ -35,7 +35,7 @@ test('lista de ejemplo: clases, orden y anidado del esqueleto', () => {
 });
 
 test('metadatos de la lista', () => {
-  const { archivos } = construir({ sitio: 'ejemplo', raiz: RAIZ, hoy: HOY, escribir: false });
+  const { archivos } = construir({ sitio: 'ejemplo', base: RAIZ, hoy: HOY, escribir: false });
   const html = archivos.get('blog/index.html');
   assert.match(html, /<title>Blog · Sitio de ejemplo<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/ejemplo\.test\/blog\/">/);
@@ -52,7 +52,7 @@ test('23 entradas: tres páginas con la paginación correcta', () => {
     const dia = String(i).padStart(2, '0');
     escribirEntrada(raiz, `2026-10-${dia}-entrada-${dia}.md`, entrada({ titulo: `Entrada ${dia}`, fecha: `2026-10-${dia}` }));
   }
-  const { archivos } = construir({ sitio: 'ejemplo', raiz, hoy: HOY, escribir: false });
+  const { archivos } = construir({ sitio: 'ejemplo', base: raiz, hoy: HOY, escribir: false });
   const p1 = archivos.get('blog/index.html');
   const p2 = archivos.get('blog/pagina/2/index.html');
   const p3 = archivos.get('blog/pagina/3/index.html');
@@ -82,7 +82,7 @@ test('23 entradas: tres páginas con la paginación correcta', () => {
 
 test('blog vacío: párrafo de aviso y caja de suscripción', () => {
   const raiz = raizTemporal();
-  const { archivos } = construir({ sitio: 'ejemplo', raiz, hoy: HOY, escribir: false });
+  const { archivos } = construir({ sitio: 'ejemplo', base: raiz, hoy: HOY, escribir: false });
   const html = principal(archivos.get('blog/index.html'));
   assert.match(html, /<\/header>\s*<p class="blog-lista__vacio">Todavía no hay entradas\.<\/p>\s*<aside class="blog-suscripcion">[\s\S]*<\/aside>\s*<\/main>$/);
   assert.doesNotMatch(html, /blog-lista__entradas|blog-paginacion/);
