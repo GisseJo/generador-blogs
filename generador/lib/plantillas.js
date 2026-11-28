@@ -106,3 +106,64 @@ export function paginaArticulo(sitio, entrada, { anterior, siguiente }) {
     }),
   });
 }
+
+function tarjeta(entrada) {
+  const piezas = [];
+  if (entrada.portada) {
+    piezas.push(`<img class="blog-tarjeta__portada" src="${e(entrada.portada)}" alt="${e(entrada.portadaAlt)}" loading="lazy">`);
+  }
+  piezas.push(`<time class="blog-tarjeta__fecha" datetime="${entrada.fecha}">${fechaLarga(entrada.fecha)}</time>`);
+  piezas.push(`<h2 class="blog-tarjeta__titulo">${e(entrada.titulo)}</h2>`);
+  if (entrada.resumenFinal) piezas.push(`<p class="blog-tarjeta__resumen">${e(entrada.resumenFinal)}</p>`);
+  return (
+    '<li>\n' +
+    `  <a class="blog-tarjeta" href="/blog/${entrada.direccion}/">\n` +
+    `${sangrar(piezas.join('\n'), 4)}\n` +
+    '  </a>\n' +
+    '</li>'
+  );
+}
+
+// Las páginas de una lista: la del blog o la de una etiqueta.
+// base: «/blog/» o «/blog/etiqueta/nombre/». Devuelve [[ruta, html], …].
+export function paginasDeLista(sitio, { entradas, base, encabezado, tituloPagina, descripcion }) {
+  const porPagina = sitio.config.entradas_por_pagina;
+  const total = Math.max(1, Math.ceil(entradas.length / porPagina));
+  const direccionDe = (n) => (n === 1 ? base : `${base}pagina/${n}/`);
+  const paginas = [];
+
+  for (let n = 1; n <= total; n++) {
+    const tramo = entradas.slice((n - 1) * porPagina, n * porPagina);
+    const bloques = [];
+    if (sitio.adornosLista) bloques.push(sitio.adornosLista);
+
+    bloques.push(
+      '<header class="blog-lista__cabecera">\n' +
+      `  <h1 class="blog-lista__titulo">${e(encabezado)}</h1>\n` +
+      '  <a class="blog-lista__rss" href="/blog/feed.xml">Seguir por RSS</a>\n' +
+      '</header>',
+    );
+
+    if (entradas.length === 0) {
+      bloques.push(`<p class="blog-lista__vacio">${e(sitio.config.texto_blog_vacio)}</p>`);
+      bloques.push(cajaSuscripcion(sitio));
+    } else {
+      bloques.push(`<ol class="blog-lista__entradas">\n${sangrar(tramo.map(tarjeta).join('\n'), 2)}\n</ol>`);
+      const enlaces = [];
+      if (n > 1) enlaces.push(`  <a class="blog-paginacion__siguientes" href="${direccionDe(n - 1)}">Entradas más recientes</a>`);
+      if (n < total) enlaces.push(`  <a class="blog-paginacion__anteriores" href="${direccionDe(n + 1)}">Entradas anteriores</a>`);
+      if (enlaces.length) {
+        bloques.push(`<nav class="blog-paginacion" aria-label="Páginas del blog">\n${enlaces.join('\n')}\n</nav>`);
+      }
+    }
+
+    const html = rellenarMarco(sitio, {
+      titulo: tituloPagina,
+      clase: 'pagina-blog-lista',
+      contenido: `<main class="blog-lista">\n${sangrar(bloques.join('\n\n'), 2)}\n</main>`,
+      metadatos: metadatos(sitio, { tipo: 'website', titulo: tituloPagina, descripcion, direccion: direccionDe(n) }),
+    });
+    paginas.push([`${direccionDe(n).slice(1)}index.html`, html]);
+  }
+  return paginas;
+}

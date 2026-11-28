@@ -7,7 +7,7 @@ import { leerSitio } from './lib/sitio.js';
 import { leerEntradas } from './lib/entradas.js';
 import { convertirCuerpo, resumenDesde } from './lib/markdown.js';
 import { agruparEtiquetas } from './lib/etiquetas.js';
-import { paginaArticulo } from './lib/plantillas.js';
+import { paginaArticulo, paginasDeLista } from './lib/plantillas.js';
 import { publicar, existeImagen } from './lib/publicar.js';
 import { hoyEn, fechaLarga } from './lib/texto.js';
 
@@ -56,6 +56,16 @@ export function construir({ sitio: id, raiz = RAIZ_POR_DEFECTO, hoy, escribir = 
       paginaArticulo(sitio, entrada, { siguiente: publicadas[i - 1], anterior: publicadas[i + 1] }),
     );
   });
+
+  const { config } = sitio;
+  const listas = paginasDeLista(sitio, {
+    entradas: publicadas,
+    base: '/blog/',
+    encabezado: config.titulo_blog,
+    tituloPagina: `${config.titulo_blog} · ${config.nombre}`,
+    descripcion: config.descripcion_blog,
+  });
+  for (const [ruta, html] of listas) archivos.set(ruta, html);
 
   if (escribir) avisos.push(...publicar(raiz, sitio, archivos));
 
