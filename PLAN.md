@@ -42,7 +42,19 @@ Gisse tiene varios proyectos, cada uno con su blog, y no quiere depender de Subs
 - Comando para que un sitio traiga sus entradas del repositorio privado antes de construir.
 - Construcción diaria, para que las entradas con fecha futura salgan solas.
 
-A verificar en la documentación actual antes de construir: cómo resuelve Sveltia el inicio de sesión con GitHub y qué servicio necesita; cómo se da a Netlify acceso de solo lectura a repositorios privados (hace falta para dos: el de contenido y el del generador); los *build hooks* de Netlify.
+Verificado en la documentación el 28 de noviembre de 2026 (Sveltia 5.0.3, Netlify, GitHub, npm):
+
+- **Panel.** Sveltia se carga con una sola etiqueta `<script>` en `admin/index.html` y usa el formato de configuración de Netlify/Decap CMS. Ya no está en beta.
+- **Inicio de sesión.** Lo más simple es el botón «Sign In with Token»: un token personal de GitHub limitado al repositorio de contenido, con permiso de lectura y escritura sobre «Contents». No requiere configurar nada; el token queda guardado en el navegador. La alternativa con botón de GitHub usa el proveedor OAuth de Netlify y necesita crear una aplicación OAuth en GitHub una vez. Netlify Identity y Git Gateway no están soportados.
+- **Una sección por sitio, con sus imágenes.** `media_folder: /contenido/<sitio>/imagenes` y `public_folder: /blog/imagenes` a nivel de colección.
+- **Nombre del archivo.** Plantilla `{{fecha | date('YYYY-MM-DD')}}-{{slug}}` con `identifier_field: titulo`, y `slug: { encoding: ascii, clean_accents: true }` para quitar acentos. El nombre se genera al guardar por primera vez y hay que bloquearlo con `editable: false`. La plantilla está armada con piezas documentadas pero sin probar.
+- **Campos.** Fecha solo día (`type: date`), campo oculto con valor fijo, lista de textos, verdadero/falso e imagen existen. Con `output.omit_empty_optional_fields: true` los campos vacíos no se escriben.
+- **Editor.** El modo de texto enriquecido reescribe parte del Markdown. La documentación no dice qué hace con las notas al pie ni con el HTML escrito a mano; el modo `raw` deja el texto tal cual. Hay que probarlo con la entrada completa de `ejemplo`.
+- **Borradores.** No hay borrador propio del panel; `borrador` es un campo más, que es lo que espera el generador.
+- **Acceso de Netlify a repositorios privados.** Las llaves de despliegue no sirven: cada llave vale para un solo repositorio y cada sitio necesita leer dos. Sirve un token personal de solo lectura limitado a esos dos repositorios, guardado como variable de entorno en Netlify. Netlify documenta el token dentro de la dirección del paquete; usarlo desde la variable de entorno en el comando de construcción es el mismo mecanismo, pero **no está probado**.
+- **Avisos de construcción.** Un *build hook* por sitio, guardado como secreto en el repositorio de contenido. Un flujo de GitHub Actions con filtro `paths: contenido/<sitio>/**` llama al del sitio que cambió. Otro, programado una vez al día, llama a todos. El uso entra en la cuota gratuita de GitHub.
+
+Sin probar todavía: la plantilla del nombre de archivo, el editor con notas al pie y HTML, y la instalación del generador privado dentro de Netlify.
 
 ### Fase 3. El primer sitio real, de punta a punta
 
