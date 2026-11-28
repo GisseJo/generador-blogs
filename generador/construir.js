@@ -4,12 +4,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ErrorDeConstruccion } from './lib/errores.js';
 import { leerSitio } from './lib/sitio.js';
+import { leerEntradas } from './lib/entradas.js';
+import { hoyEn, fechaLarga } from './lib/texto.js';
 
 const RAIZ_POR_DEFECTO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export function construir({ sitio: id, raiz = RAIZ_POR_DEFECTO }) {
+// «hoy» (AAAA-MM-DD) se puede fijar desde afuera para las pruebas.
+export function construir({ sitio: id, raiz = RAIZ_POR_DEFECTO, hoy }) {
   const sitio = leerSitio(raiz, id);
-  return { sitio, avisos: [] };
+  const dia = hoy ?? hoyEn(sitio.config.zona_horaria);
+  const entradas = leerEntradas(raiz, id, dia);
+  return { sitio, hoy: dia, ...entradas };
 }
 
 function principal() {
@@ -20,9 +25,18 @@ function principal() {
     process.exit(1);
   }
   try {
-    const { sitio } = construir({ sitio: id });
-    console.log(`Sitio «${sitio.config.nombre}» leído correctamente (${sitio.config.url}).`);
-    console.log('Todavía no se generan páginas: eso llega en los pasos siguientes.');
+    const r = construir({ sitio: id });
+    console.log(`Sitio «${r.sitio.config.nombre}», hoy es ${fechaLarga(r.hoy)}.`);
+    console.log(`Entradas para publicar: ${r.publicadas.length}`);
+    for (const e of r.publicadas) console.log(`  ${e.fecha}  /blog/${e.direccion}/  ${e.titulo}`);
+    console.log(`Borradores que no se publican: ${r.borradores.length}`);
+    console.log(`Con fecha futura que todavía no se publican: ${r.futuras.length}`);
+    for (const e of r.futuras) console.log(`  ${e.fecha}  ${e.titulo}`);
+    if (r.avisos.length) {
+      console.log('\nAvisos:');
+      for (const a of r.avisos) console.log(`  ${a}`);
+    }
+    console.log('\nTodavía no se generan páginas: eso llega en los pasos siguientes.');
   } catch (e) {
     if (e instanceof ErrorDeConstruccion) {
       console.error('No se publicó nada. Hay que corregir esto:\n');

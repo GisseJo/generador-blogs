@@ -9,7 +9,7 @@
   },
   "scripts": {
     "construir": "node construir.js",
-    "test": "node --test pruebas/"
+    "test": "node --test"
   },
   "dependencies": {
     "markdown-it": "15.0.3",
