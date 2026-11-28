@@ -15,7 +15,7 @@ Gisse tiene varios proyectos, cada uno con su blog, y no quiere depender de Subs
 
 | Repositorio | Qué tiene | Visibilidad |
 |---|---|---|
-| `generador-blogs` (este) | El generador, como paquete instalable, y el sitio `ejemplo` | Privado |
+| `generador-blogs` (este) | El generador, como paquete instalable, y el sitio `ejemplo` | Público |
 | `blogs-gisse` | Las entradas de todos los sitios y el panel de edición | Privado |
 | Uno por sitio (`gissejo`, `futuras`, …) | El sitio estático, su `_blog/` y su piel | Privado |
 
@@ -31,7 +31,7 @@ Gisse tiene varios proyectos, cada uno con su blog, y no quiere depender de Subs
 - El repositorio tiene el paquete en la raíz y se instala con `npm install github:…`.
 - El comando es `generador-blog`. Corre parado en la carpeta del sitio y acepta `--contenido=carpeta` para leer las entradas de otro lugar.
 - Probado instalándolo en un sitio aparte desde el paquete empaquetado.
-- Subido a GitHub como repositorio privado (`GisseJo/generador-blogs`), con la versión `v1.0.0`. La instalación desde GitHub está probada en una computadora con sesión iniciada.
+- Subido a GitHub como repositorio público (`GisseJo/generador-blogs`), con la versión `v1.0.0`. Los commits llevan la dirección privada de GitHub, no el correo personal.
 
 ### Fase 2. Repositorio de contenido y panel
 
@@ -51,10 +51,10 @@ Verificado en la documentación el 28 de noviembre de 2026 (Sveltia 5.0.3, Netli
 - **Campos.** Fecha solo día (`type: date`), campo oculto con valor fijo, lista de textos, verdadero/falso e imagen existen. Con `output.omit_empty_optional_fields: true` los campos vacíos no se escriben.
 - **Editor.** El modo de texto enriquecido reescribe parte del Markdown. La documentación no dice qué hace con las notas al pie ni con el HTML escrito a mano; el modo `raw` deja el texto tal cual. Hay que probarlo con la entrada completa de `ejemplo`.
 - **Borradores.** No hay borrador propio del panel; `borrador` es un campo más, que es lo que espera el generador.
-- **Acceso de Netlify a repositorios privados.** Las llaves de despliegue no sirven: cada llave vale para un solo repositorio y cada sitio necesita leer dos. Sirve un token personal de solo lectura limitado a esos dos repositorios, guardado como variable de entorno en Netlify. Netlify documenta el token dentro de la dirección del paquete; usarlo desde la variable de entorno en el comando de construcción es el mismo mecanismo, pero **no está probado**.
+- **Acceso de Netlify al repositorio de contenido.** Cada sitio necesita leer un solo repositorio privado. Sirve un token personal de solo lectura limitado a ese repositorio, guardado como variable de entorno en Netlify, o la llave de despliegue que Netlify genera por sitio. Falta elegir y probar.
 - **Avisos de construcción.** Un *build hook* por sitio, guardado como secreto en el repositorio de contenido. Un flujo de GitHub Actions con filtro `paths: contenido/<sitio>/**` llama al del sitio que cambió. Otro, programado una vez al día, llama a todos. El uso entra en la cuota gratuita de GitHub.
 
-Sin probar todavía: la plantilla del nombre de archivo, el editor con notas al pie y HTML, y la instalación del generador privado dentro de Netlify.
+Sin probar todavía: la plantilla del nombre de archivo, el editor con notas al pie y HTML, y la lectura del repositorio de contenido desde Netlify.
 
 ### Fase 3. El primer sitio real, de punta a punta
 
