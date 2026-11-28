@@ -9,6 +9,8 @@ import { convertirCuerpo, resumenDesde } from './lib/markdown.js';
 import { agruparEtiquetas } from './lib/etiquetas.js';
 import { paginaArticulo, paginasDeLista } from './lib/plantillas.js';
 import { publicar, existeImagen } from './lib/publicar.js';
+import { generarFeed } from './lib/feed.js';
+import { servir, vigilar } from './lib/servir.js';
 import { hoyEn, fechaLarga } from './lib/texto.js';
 
 const RAIZ_POR_DEFECTO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -78,42 +80,71 @@ export function construir({ sitio: id, raiz = RAIZ_POR_DEFECTO, hoy, escribir = 
     for (const [ruta, html] of paginas) archivos.set(ruta, html);
   }
 
+  archivos.set('blog/feed.xml', generarFeed(sitio, publicadas));
+
   if (escribir) avisos.push(...publicar(raiz, sitio, archivos));
 
   return { sitio, hoy: dia, publicadas, borradores, futuras, etiquetas, archivos, avisos };
 }
 
-function principal() {
-  const args = process.argv.slice(2);
-  const id = args.find((a) => !a.startsWith('--'));
-  if (!id) {
-    console.error('Uso: node generador/construir.js <sitio> [--servir]');
-    process.exit(1);
+function informar(id, r) {
+  console.log(`Sitio «${r.sitio.config.nombre}», hoy es ${fechaLarga(r.hoy)}.`);
+  console.log(`Entradas publicadas: ${r.publicadas.length}`);
+  for (const e of r.publicadas) console.log(`  ${e.fecha}  /blog/${e.direccion}/  ${e.titulo}`);
+  console.log(`Etiquetas: ${r.etiquetas.map((t) => `${t.nombre} (${t.entradas.length})`).join(', ') || 'ninguna'}`);
+  console.log(`Borradores que no se publican: ${r.borradores.length}`);
+  console.log(`Con fecha futura que todavía no se publican: ${r.futuras.length}`);
+  for (const e of r.futuras) console.log(`  ${e.fecha}  ${e.titulo}`);
+  if (r.avisos.length) {
+    console.log('\nAvisos:');
+    for (const a of r.avisos) console.log(`  ${a}`);
   }
+  console.log(`\nListo: ${id}/_publico/ (${r.archivos.size} archivos generados en blog/)`);
+}
+
+// Construye e informa. Devuelve false si hubo errores en las entradas o en el sitio.
+function intentar(id) {
   try {
-    const r = construir({ sitio: id });
-    console.log(`Sitio «${r.sitio.config.nombre}», hoy es ${fechaLarga(r.hoy)}.`);
-    console.log(`Entradas publicadas: ${r.publicadas.length}`);
-    for (const e of r.publicadas) console.log(`  ${e.fecha}  /blog/${e.direccion}/  ${e.titulo}`);
-    console.log(`Etiquetas: ${r.etiquetas.map((t) => `${t.nombre} (${t.entradas.length})`).join(', ') || 'ninguna'}`);
-    console.log(`Borradores que no se publican: ${r.borradores.length}`);
-    console.log(`Con fecha futura que todavía no se publican: ${r.futuras.length}`);
-    for (const e of r.futuras) console.log(`  ${e.fecha}  ${e.titulo}`);
-    if (r.avisos.length) {
-      console.log('\nAvisos:');
-      for (const a of r.avisos) console.log(`  ${a}`);
-    }
-    console.log(`\nListo: ${id}/_publico/`);
+    informar(id, construir({ sitio: id }));
+    return true;
   } catch (e) {
-    if (e instanceof ErrorDeConstruccion) {
-      console.error('No se publicó nada. Hay que corregir esto:\n');
-      for (const p of e.problemas) console.error(`  ${p}`);
-      process.exit(1);
-    }
-    throw e;
+    if (!(e instanceof ErrorDeConstruccion)) throw e;
+    console.error('No se publicó nada. Hay que corregir esto:\n');
+    for (const p of e.problemas) console.error(`  ${p}`);
+    return false;
   }
 }
 
+async function principal() {
+  const args = process.argv.slice(2);
+  const id = args.find((a) => !a.startsWith('--'));
+  const opciones = args.filter((a) => a.startsWith('--'));
+  const desconocida = opciones.find((o) => o !== '--servir' && !/^--puerto=\d+$/.test(o));
+  if (!id || desconocida) {
+    if (desconocida) console.error(`No conozco la opción ${desconocida}.`);
+    console.error('Uso: node generador/construir.js <sitio> [--servir] [--puerto=4321]');
+    process.exit(1);
+  }
+
+  if (!intentar(id)) process.exit(1);
+  if (!opciones.includes('--servir')) return;
+
+  const puerto = Number(opciones.find((o) => o.startsWith('--puerto='))?.split('=')[1] ?? 4321);
+  try {
+    await servir(path.join(RAIZ_POR_DEFECTO, id, '_publico'), puerto);
+  } catch (e) {
+    if (e.code !== 'EADDRINUSE') throw e;
+    console.error(`\nEl puerto ${puerto} ya está en uso. Probá con otro: --puerto=${puerto + 1}`);
+    process.exit(1);
+  }
+  console.log(`\nVista previa: http://localhost:${puerto}/blog/`);
+  console.log('Se reconstruye sola cuando guardás un cambio. Para cerrarla: Ctrl+C.');
+  vigilar([path.join(RAIZ_POR_DEFECTO, id), path.join(RAIZ_POR_DEFECTO, 'contenido', id)], () => {
+    console.log('\n— Cambio detectado, reconstruyendo —');
+    intentar(id);
+  });
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  principal();
+  await principal();
 }

@@ -1,0 +1,21 @@
+# Plantilla de configuración de Netlify para un sitio de este repositorio.
+# Para otro sitio: copiá este archivo a su carpeta y cambiá «ejemplo» por su
+# nombre en las dos líneas marcadas. Si el sitio ya tiene un netlify.toml con
+# cabeceras o redirecciones, conservalas y sumá solo el bloque [build].
+#
+# En el panel de Netlify, el «Base directory» del sitio es su carpeta (ejemplo).
+
+[build]
+  base = "ejemplo"
+  publish = "_publico"
+
+  # Instala las dependencias del generador y construye este sitio.
+  command = "npm ci --prefix ../generador && node ../generador/construir.js ejemplo"  # <- nombre del sitio
+
+  # Por defecto Netlify solo reconstruye si cambió algo dentro de la carpeta
+  # base. Esta regla también mira las entradas del sitio y el generador.
+  # Termina en 0 (no construir) solo si no cambió nada en esos tres lugares.
+  ignore = "[ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../contenido/ejemplo ../generador"  # <- nombre del sitio
+
+[build.environment]
+  NODE_VERSION = "24"
