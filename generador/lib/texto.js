@@ -38,6 +38,20 @@ export function fechaLarga(fecha) {
   return `${d} de ${MESES[m - 1]} de ${a}`;
 }
 
+// El desfase de una zona horaria en un día dado, como «-06:00».
+export function desfaseDe(fecha, zonaHoraria) {
+  const [a, m, d] = fecha.split('-').map(Number);
+  const nombre = new Intl.DateTimeFormat('en-US', { timeZone: zonaHoraria, timeZoneName: 'longOffset' })
+    .formatToParts(new Date(Date.UTC(a, m - 1, d, 12)))
+    .find((p) => p.type === 'timeZoneName').value; // «GMT-06:00» o «GMT»
+  return nombre.replace('GMT', '') || '+00:00';
+}
+
+// «2026-11-28» -> «2026-11-28T00:00:00-06:00»
+export function fechaConDesfase(fecha, zonaHoraria) {
+  return `${fecha}T00:00:00${desfaseDe(fecha, zonaHoraria)}`;
+}
+
 // El día de hoy, como AAAA-MM-DD, en la zona horaria del sitio.
 export function hoyEn(zonaHoraria, ahora = new Date()) {
   const partes = new Intl.DateTimeFormat('en-CA', {
