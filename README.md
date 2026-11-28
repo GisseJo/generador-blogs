@@ -19,10 +19,10 @@ La carpeta `ejemplo/` de este repositorio es un sitio mínimo con esa forma. Sir
 
 ## Cómo se instala en un sitio
 
-Hace falta Node.js 22 o más nuevo. En la carpeta del sitio, una sola vez (cambiando `v1.0.1` por la versión que corresponda):
+Hace falta Node.js 22 o más nuevo. En la carpeta del sitio, una sola vez (cambiando `v1.1.0` por la versión que corresponda):
 
 ```bash
-npm install github:GisseJo/generador-blogs#v1.0.1
+npm install github:GisseJo/generador-blogs#v1.1.0
 ```
 
 Eso crea `package.json` y `package-lock.json` en el sitio, que se guardan en git. Agregá `_publico/` y `node_modules/` al `.gitignore` del sitio.
@@ -34,10 +34,12 @@ Para pasar a una versión nueva del generador se corre el mismo comando con el n
 1. Creá un archivo en `contenido/entradas/` con este nombre:
 
    ```
-   AAAA-MM-DD-titulo-de-la-entrada.md
+   titulo-de-la-entrada.md
    ```
 
-   La fecha va adelante. El resto va en minúsculas, sin acentos, sin eñes y sin espacios, con guiones entre palabras. **Ese resto es la dirección de la entrada**: `2026-11-28-como-empece.md` se publica en `/blog/como-empece/`. Una vez publicada, no cambies el nombre del archivo. El título sí se puede corregir cuando quieras.
+   Va en minúsculas, sin acentos, sin eñes y sin espacios, con guiones entre palabras. **El nombre del archivo es la dirección de la entrada**: `como-empece.md` se publica en `/blog/como-empece/`. Una vez publicada, no cambies el nombre del archivo. El título y la fecha sí se pueden corregir cuando quieras.
+
+   Si te sirve para ordenar la carpeta, el nombre puede llevar la fecha adelante (`2026-11-28-como-empece.md`). La dirección es la misma: la fecha del nombre no se usa.
 
 2. Empezá el archivo con el encabezado, entre dos líneas `---`, y después escribí el cuerpo:
 
@@ -45,6 +47,7 @@ Para pasar a una versión nueva del generador se corre el mismo comando con el n
    ---
    titulo: Cómo empecé a buscar a mis bisabuelos
    fecha: 2026-11-28
+   actualizado: 2027-03-02
    sitio: gissejo
    autora: Gisse Peralta Nondedeu
    resumen: Una línea o dos que resumen la entrada.
@@ -61,6 +64,7 @@ Para pasar a una versión nueva del generador se corre el mismo comando con el n
 |---|---|---|
 | `titulo` | Sí | Error |
 | `fecha` | Sí, como `AAAA-MM-DD` | Error |
+| `actualizado` | No, como `AAAA-MM-DD` | No se muestra nada |
 | `sitio` | Sí, igual al `id` de `sitio.json` | Error |
 | `autora` | No | Se usa la autora por defecto del sitio |
 | `resumen` | No | Se arma con el primer párrafo, cortado antes de 160 caracteres |
@@ -72,6 +76,7 @@ Para pasar a una versión nueva del generador se corre el mismo comando con el n
 Los nombres de los campos son exactamente esos, en minúsculas y sin acentos. Si el título lleva dos puntos, ponelo entre comillas: `titulo: "Archivos: por dónde empezar"`.
 
 - **Borradores.** Con `borrador: true` la entrada no aparece en ningún lado. Puede estar a medio escribir: sus problemas salen como avisos y no frenan nada.
+- **Actualizado.** Para entradas que se mantienen al día. Si la fecha es posterior a la de la entrada, el artículo muestra «Actualizado el 2 de marzo de 2027» junto a la fecha y la autora. La entrada no cambia de lugar en la lista: el orden sigue siendo por `fecha`.
 - **Fecha futura.** La entrada no aparece hasta ese día, según la zona horaria del sitio.
 - **Imágenes.** Guardalas en `contenido/imagenes/` y usalas como `/blog/imagenes/nombre.jpg`.
 - **Etiquetas.** «Genealogía», «genealogia» y «GENEALOGÍA» son la misma etiqueta y van a `/blog/etiqueta/genealogia/`.
@@ -86,6 +91,7 @@ Los nombres de los campos son exactamente esos, en minúsculas y sin acentos. Si
   ```
 
 - Nota al pie: `Una frase con nota[^1].` y, en otra línea, `[^1]: El texto de la nota.`
+- Enlaces: un enlace escrito como dominio, sin `https://` (`[texto](sitio.com/pagina)`), se completa solo. Los enlaces a otras páginas del sitio van con la barra adelante: `/blog/otra-entrada/`.
 - Tablas, citas (`>`), listas, código y HTML escrito a mano funcionan sin nada especial.
 
 ## Cómo ver el blog en tu computadora
@@ -128,8 +134,9 @@ Con un **error**, el generador se detiene y no publica nada. Si hay varios, los 
 | `la fecha «…» no tiene el formato AAAA-MM-DD o no es un día que exista` | Escribila como `2026-11-28`. |
 | `el campo sitio dice «…» pero este sitio es «…»` | Corregí el campo `sitio`, o mové el archivo al sitio que corresponde. |
 | `tiene portada pero le falta portada_alt` | Agregá `portada_alt` con una descripción de la imagen. |
-| `daría la misma dirección que …` | Dos archivos tienen el mismo nombre después de la fecha. Cambiá uno. |
-| `el nombre del archivo no sigue el formato AAAA-MM-DD-nombre.md` | Renombralo: fecha adelante, minúsculas, sin acentos ni espacios, guiones. |
+| `la fecha de actualizado «…» no tiene el formato AAAA-MM-DD` | Escribila como `2027-03-02`, o quitá el campo. |
+| `daría la misma dirección que …` | Dos archivos dan la misma dirección: se llaman igual, o igual salvo la fecha de adelante. Cambiá uno. |
+| `el nombre del archivo tiene que ser nombre.md, en minúsculas…` | Renombralo: minúsculas, sin acentos ni espacios, con guiones. |
 | `el nombre «…» está reservado por el blog` | `pagina`, `etiqueta` e `imagenes` no pueden ser nombres de entrada. |
 | `no tiene encabezado` | El archivo tiene que empezar con `---`, los campos y otra línea `---`. |
 | `el encabezado no se puede leer` | Hay un error de escritura en el encabezado. Lo más común: un título con dos puntos sin comillas. |
@@ -150,6 +157,7 @@ Un **aviso** no detiene nada; conviene leerlo:
 | `el cuerpo trae un título de primer nivel (#)` | Se publicó como `##`. Corregilo en el archivo cuando puedas. |
 | `los títulos del cuerpo saltan un nivel` | Por ejemplo, de `##` a `####`. |
 | `la fecha del nombre … no coincide con el campo fecha` | Vale la del campo `fecha`. |
+| `la fecha de actualizado … no es posterior a la fecha de la entrada` | No se muestra «Actualizado». Corregí la fecha o quitá el campo. |
 | `blog/: es una carpeta estática y no se copia` | Normal si quedó la referencia de la fase de diseño: la reemplaza el blog generado. |
 | `(Es un borrador, así que no detiene la construcción.)` | Un borrador tiene algo pendiente. |
 
@@ -264,4 +272,4 @@ El plan completo, con sus fases, está en `PLAN.md`. Lo que toca a este paquete:
 - **Publicación automática de entradas con fecha futura.** Hoy una entrada futura aparece en la primera construcción posterior a su fecha: si ese día nadie publica nada, no sale. Hace falta una construcción diaria programada.
 - **Probar Netlify en un despliegue real.**
 - **Redirecciones.** Si alguna vez hay que cambiar la dirección de una entrada publicada, la redirección desde la anterior se agrega a mano en el `netlify.toml` o `_redirects` del sitio.
-- **Dirección de la entrada.** La especificación dice que sale del título; acá sale del nombre del archivo, para que corregir el título no la cambie. Falta dejar las dos fuentes de acuerdo.
+- **Diferencias con `ESPECIFICACION-BLOG.md`** que hay que pasar a ese archivo: la dirección sale del nombre del archivo y no del título; existe el campo opcional `actualizado`, que agrega `<span class="blog-articulo__actualizado">` dentro de `.blog-articulo__meta` y el metadato `article:modified_time`. Las pieles de los sitios tienen que darle estilo a esa clase.

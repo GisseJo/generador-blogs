@@ -49,7 +49,8 @@ test('feed de ejemplo: no contiene direcciones relativas', () => {
   const { archivos } = construir({ sitio: 'ejemplo', base: RAIZ, hoy: HOY, escribir: false });
   const direcciones = direccionesDe(archivos.get('blog/feed.xml'));
   assert.ok(direcciones.length > 5);
-  for (const d of direcciones) assert.match(d, /^https:\/\/ejemplo\.test\//, `dirección relativa: ${d}`);
+  for (const d of direcciones) assert.match(d, /^https:\/\/[a-z0-9.-]+\//, `dirección relativa: ${d}`);
+  assert.ok(direcciones.filter((d) => d.startsWith('https://ejemplo.test/')).length > 5);
   for (const m of archivos.get('blog/feed.xml').matchAll(/<(?:link|guid)[^>]*>([^<]+)</g)) {
     assert.match(m[1], /^https:\/\/ejemplo\.test\//);
   }

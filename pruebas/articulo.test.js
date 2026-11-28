@@ -141,3 +141,36 @@ test('una imagen que no existe es un aviso, no un error', () => {
   assert.equal(publicadas.length, 1);
   assert.match(avisos.join('\n'), /2026-11-01-sin-imagen\.md: la imagen \/blog\/imagenes\/no-esta\.jpg no existe\./);
 });
+
+test('archivo sin fecha en el nombre: la dirección es el nombre', () => {
+  assert.ok(pagina('otra-entrada'));
+  const raiz = raizTemporal();
+  escribirEntrada(raiz, 'guia-permanente.md', entrada());
+  const r = construir({ sitio: 'ejemplo', base: raiz, hoy: HOY, escribir: false });
+  assert.ok(r.archivos.has('blog/guia-permanente/index.html'));
+  assert.deepEqual(r.avisos, []);
+});
+
+test('actualizado: se muestra en el artículo y en los metadatos', () => {
+  const html = pagina('otra-entrada');
+  assert.match(principal(html), /<p class="blog-articulo__meta">\s*<time class="blog-articulo__fecha" datetime="2026-10-30">30 de octubre de 2026<\/time>\s*<span class="blog-articulo__autora">[^<]+<\/span>\s*<span class="blog-articulo__actualizado">Actualizado el <time datetime="2026-11-25">25 de noviembre de 2026<\/time><\/span>\s*<\/p>/);
+  assert.match(html, /<meta property="article:published_time" content="2026-10-30T00:00:00-06:00">\s*<meta property="article:modified_time" content="2026-11-25T00:00:00-06:00">/);
+  // Sin el campo no queda ni el elemento ni el metadato.
+  assert.doesNotMatch(pagina('entrada-minima'), /actualizado|modified_time/);
+});
+
+test('actualizado que no es posterior a la fecha: se avisa y no se muestra', () => {
+  const raiz = raizTemporal();
+  escribirEntrada(raiz, 'a.md', entrada({ fecha: '2026-11-10', extra: 'actualizado: 2026-11-10' }));
+  const r = construir({ sitio: 'ejemplo', base: raiz, hoy: HOY, escribir: false });
+  assert.doesNotMatch(r.archivos.get('blog/a/index.html'), /actualizado|modified_time/);
+  assert.match(r.avisos.join('\n'), /a\.md: la fecha de actualizado \(2026-11-10\) no es posterior/);
+});
+
+test('enlaces escritos como dominio sin https:// se completan', () => {
+  assert.match(pagina('otra-entrada'), /<a href="https:\/\/ejemplo\.org\/pagina">un sitio externo<\/a>/);
+  const { html } = convertirCuerpo('[a](link.com) [b](www.sitio.org) [c](otra-entrada/) [d](foto.jpg) [e](/blog/) [f](#x) [g](mailto:a@b.co) [h](http://a.b)');
+  assert.deepEqual([...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]), [
+    'https://link.com', 'https://www.sitio.org', 'otra-entrada/', 'foto.jpg', '/blog/', '#x', 'mailto:a@b.co', 'http://a.b',
+  ]);
+});

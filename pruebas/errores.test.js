@@ -64,6 +64,18 @@ test('portada sin portada_alt', () => {
   ]);
 });
 
+test('la misma dirección con y sin fecha en el nombre también choca', () => {
+  const raiz = raizTemporal();
+  escribirEntrada(raiz, 'misma.md', entrada());
+  escribirEntrada(raiz, '2026-11-02-misma.md', entrada({ fecha: '2026-11-02' }));
+  assert.match(problemasDe(raiz)[0], /daría la misma dirección que .*\(\/blog\/misma\/\)/);
+});
+
+test('actualizado con otro formato', () => {
+  const [problema] = conEntrada(ARCHIVO, entrada({ extra: 'actualizado: 3 de diciembre' }));
+  assert.match(problema, /la fecha de actualizado «3 de diciembre» no tiene el formato AAAA-MM-DD/);
+});
+
 test('dos entradas con la misma dirección', () => {
   const raiz = raizTemporal();
   escribirEntrada(raiz, '2026-11-01-misma.md', entrada());
@@ -72,10 +84,10 @@ test('dos entradas con la misma dirección', () => {
   assert.match(problema, /2026-11-02-misma\.md: daría la misma dirección que .*2026-11-01-misma\.md/);
 });
 
-test('nombre de archivo que no sigue AAAA-MM-DD-nombre.md', () => {
-  for (const nombre of ['una-entrada.md', '2026-11-01-Con Mayúsculas.md', '2026-11-01-acentuación.md', '2026-11-01-nota.txt']) {
+test('nombre de archivo que no es nombre.md en minúsculas, sin acentos ni espacios', () => {
+  for (const nombre of ['Con Mayúsculas.md', '2026-11-01-Con Mayúsculas.md', 'acentuación.md', '2026-11-01-nota.txt', 'guion_bajo.md', '-empieza-con-guion.md']) {
     const [problema] = conEntrada(nombre, entrada());
-    assert.match(problema, /el nombre del archivo no sigue el formato AAAA-MM-DD-nombre\.md/);
+    assert.match(problema, /el nombre del archivo tiene que ser nombre\.md, en minúsculas, sin acentos ni espacios, con guiones/);
     assert.ok(problema.includes(nombre));
   }
 });

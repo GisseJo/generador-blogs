@@ -77,7 +77,8 @@ Repetir la fase 3 por sitio. Dejar escrita la lista de pasos para sumar uno nuev
 - **Paquete, no API.** El generador solo trabaja durante la construcción y necesita leer y escribir archivos. Como paquete no hay nada encendido que mantener.
 - **Elegir el sitio es elegir la sección del panel.** Mover una entrada de un sitio a otro es crearla en la otra sección y borrar la original.
 - **Los borradores viven en `blogs-gisse` con `borrador: true`.** Por eso ese repositorio es privado.
-- **La dirección de una entrada sale del nombre del archivo**, no del título, para que corregir el título no la cambie.
+- **La dirección de una entrada es el nombre del archivo, sin fecha** (`como-empece.md` → `/blog/como-empece/`). No sale del título, para que corregirlo no la cambie, y no lleva fecha, para que el contenido pueda mantenerse vigente. El panel no deja repetir un nombre dentro de un sitio y el generador se detiene si dos archivos dan la misma dirección.
+- **Campo `actualizado`.** Opcional. Muestra «Actualizado el …» en el artículo. Es un agregado al esqueleto de la especificación.
 - **El envío por correo se confirma a mano**, al menos al principio. Una página se puede corregir; un correo enviado, no.
 
 ## Reglas que siguen valiendo
