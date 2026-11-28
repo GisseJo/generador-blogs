@@ -19,10 +19,10 @@ La carpeta `ejemplo/` de este repositorio es un sitio mínimo con esa forma. Sir
 
 ## Cómo se instala en un sitio
 
-Hace falta Node.js 22 o más nuevo. En la carpeta del sitio, una sola vez (cambiando `v1.0.0` por la versión que corresponda):
+Hace falta Node.js 22 o más nuevo. En la carpeta del sitio, una sola vez (cambiando `v1.0.1` por la versión que corresponda):
 
 ```bash
-npm install github:GisseJo/generador-blogs#v1.0.0
+npm install github:GisseJo/generador-blogs#v1.0.1
 ```
 
 Eso crea `package.json` y `package-lock.json` en el sitio, que se guardan en git. Agregá `_publico/` y `node_modules/` al `.gitignore` del sitio.
@@ -198,7 +198,7 @@ Opcionales: `adornos-lista.html` y `adornos-articulo.html`. Si existen, van como
 
 ### Qué se copia a `_publico/`
 
-Todo lo que hay en la carpeta del sitio, salvo `_blog/`, `_publico/`, `contenido/`, una carpeta `blog/` estática, `netlify.toml`, `package.json`, `package-lock.json`, `node_modules/` y los archivos de git. Los archivos `_headers` y `_redirects` de Netlify sí se copian.
+Todo lo que hay en la carpeta del sitio, salvo `_blog/`, `_publico/`, la carpeta de contenido (o cualquier carpeta que la contenga), una carpeta `blog/` estática, `netlify.toml`, `package.json`, `package-lock.json`, `node_modules/` y los archivos de git. Los archivos `_headers` y `_redirects` de Netlify sí se copian.
 
 ### Conectar un sitio que ya tiene su blog estático
 

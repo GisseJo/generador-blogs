@@ -184,3 +184,22 @@ test('las entradas en Markdown y los archivos de trabajo no se copian a _publico
   const copiados = fs.readdirSync(path.join(sitio, '_publico')).sort();
   assert.deepEqual(copiados, ['_redirects', 'blog', 'estilos', 'imagenes', 'index.html']);
 });
+
+test('contenido traído a una subcarpeta del sitio: no se publica nada de esa carpeta', () => {
+  const raiz = raizTemporal();
+  const sitio = path.join(raiz, 'ejemplo');
+  fs.rmSync(path.join(sitio, 'contenido'), { recursive: true });
+  // Como queda al clonar el repositorio de contenido dentro del sitio.
+  const propio = path.join(sitio, '.contenido', 'contenido', 'ejemplo', 'entradas');
+  const ajeno = path.join(sitio, '.contenido', 'contenido', 'otro-sitio', 'entradas');
+  fs.mkdirSync(propio, { recursive: true });
+  fs.mkdirSync(ajeno, { recursive: true });
+  fs.writeFileSync(path.join(propio, '2026-11-01-propia.md'), entrada());
+  fs.writeFileSync(path.join(ajeno, '2026-11-01-borrador-ajeno.md'), entrada({ sitio: 'otro-sitio', extra: 'borrador: true' }));
+
+  construir({ sitio: 'ejemplo', contenido: 'ejemplo/.contenido/contenido/ejemplo', base: raiz, hoy: HOY });
+  const publico = path.join(sitio, '_publico');
+  assert.ok(fs.existsSync(path.join(publico, 'blog', 'propia', 'index.html')));
+  assert.ok(!fs.existsSync(path.join(publico, '.contenido')));
+  assert.equal(listar(publico).filter((a) => a.endsWith('.md')).length, 0);
+});
