@@ -15,7 +15,7 @@ Gisse tiene varios proyectos, cada uno con su blog, y no quiere depender de Subs
 
 | Repositorio | Qué tiene | Visibilidad |
 |---|---|---|
-| `generador-blogs` (este) | El generador, como paquete instalable, y el sitio `ejemplo` | Público |
+| `generador-blogs` (este) | El generador, como paquete instalable, y el sitio `ejemplo` | Privado |
 | `blogs-gisse` | Las entradas de todos los sitios y el panel de edición | Privado |
 | Uno por sitio (`gissejo`, `futuras`, …) | El sitio estático, su `_blog/` y su piel | Privado |
 
@@ -31,7 +31,7 @@ Gisse tiene varios proyectos, cada uno con su blog, y no quiere depender de Subs
 - El repositorio tiene el paquete en la raíz y se instala con `npm install github:…`.
 - El comando es `generador-blog`. Corre parado en la carpeta del sitio y acepta `--contenido=carpeta` para leer las entradas de otro lugar.
 - Probado instalándolo en un sitio aparte desde el paquete empaquetado.
-- Falta: subirlo a GitHub y marcar `v1.0.0`. Lo decide Gisse.
+- Subido a GitHub como repositorio privado (`GisseJo/generador-blogs`), con la versión `v1.0.0`. La instalación desde GitHub está probada en una computadora con sesión iniciada.
 
 ### Fase 2. Repositorio de contenido y panel
 
@@ -42,7 +42,7 @@ Gisse tiene varios proyectos, cada uno con su blog, y no quiere depender de Subs
 - Comando para que un sitio traiga sus entradas del repositorio privado antes de construir.
 - Construcción diaria, para que las entradas con fecha futura salgan solas.
 
-A verificar en la documentación actual antes de construir: cómo resuelve Sveltia el inicio de sesión con GitHub y qué servicio necesita; cómo se da a Netlify acceso de solo lectura a un repositorio privado; los *build hooks* de Netlify.
+A verificar en la documentación actual antes de construir: cómo resuelve Sveltia el inicio de sesión con GitHub y qué servicio necesita; cómo se da a Netlify acceso de solo lectura a repositorios privados (hace falta para dos: el de contenido y el del generador); los *build hooks* de Netlify.
 
 ### Fase 3. El primer sitio real, de punta a punta
 
