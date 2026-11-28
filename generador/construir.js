@@ -67,6 +67,17 @@ export function construir({ sitio: id, raiz = RAIZ_POR_DEFECTO, hoy, escribir = 
   });
   for (const [ruta, html] of listas) archivos.set(ruta, html);
 
+  for (const etiqueta of etiquetas) {
+    const paginas = paginasDeLista(sitio, {
+      entradas: etiqueta.entradas,
+      base: `/blog/etiqueta/${etiqueta.direccion}/`,
+      encabezado: etiqueta.nombre,
+      tituloPagina: `${etiqueta.nombre} · ${config.titulo_blog} · ${config.nombre}`,
+      descripcion: `Entradas con la etiqueta «${etiqueta.nombre}».`,
+    });
+    for (const [ruta, html] of paginas) archivos.set(ruta, html);
+  }
+
   if (escribir) avisos.push(...publicar(raiz, sitio, archivos));
 
   return { sitio, hoy: dia, publicadas, borradores, futuras, etiquetas, archivos, avisos };
@@ -84,6 +95,7 @@ function principal() {
     console.log(`Sitio «${r.sitio.config.nombre}», hoy es ${fechaLarga(r.hoy)}.`);
     console.log(`Entradas publicadas: ${r.publicadas.length}`);
     for (const e of r.publicadas) console.log(`  ${e.fecha}  /blog/${e.direccion}/  ${e.titulo}`);
+    console.log(`Etiquetas: ${r.etiquetas.map((t) => `${t.nombre} (${t.entradas.length})`).join(', ') || 'ninguna'}`);
     console.log(`Borradores que no se publican: ${r.borradores.length}`);
     console.log(`Con fecha futura que todavía no se publican: ${r.futuras.length}`);
     for (const e of r.futuras) console.log(`  ${e.fecha}  ${e.titulo}`);
