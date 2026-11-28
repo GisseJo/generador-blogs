@@ -25,8 +25,6 @@ Hace falta Node.js 22 o más nuevo. En la carpeta del sitio, una sola vez (cambi
 npm install github:GisseJo/generador-blogs#v1.0.0
 ```
 
-El repositorio del generador es privado: el comando funciona en una computadora que tenga sesión iniciada en GitHub con acceso a él.
-
 Eso crea `package.json` y `package-lock.json` en el sitio, que se guardan en git. Agregá `_publico/` y `node_modules/` al `.gitignore` del sitio.
 
 Para pasar a una versión nueva del generador se corre el mismo comando con el número nuevo. Un sitio no cambia de versión solo.
@@ -230,7 +228,7 @@ Netlify instala las dependencias del `package.json` antes de correr el comando, 
 
 Dos cosas a tener en cuenta:
 
-- **Este repositorio es privado**, así que Netlify no puede instalarlo desde otro sitio sin un permiso de lectura. Cómo dárselo está pendiente de verificar y probar; es parte de la fase 2 de `PLAN.md`.
+- **Este repositorio es público**, así que Netlify lo instala sin ningún permiso. No contiene marca, textos ni entradas.
 - **Si las entradas viven en un repositorio de contenido común**, el comando tiene que traerlas antes de construir, y ese repositorio tiene que avisarle a Netlify cuando cambian. Eso es la fase 2 de `PLAN.md` y todavía no está hecho.
 
 Leído en la documentación de Netlify el 28 de noviembre de 2026: el directorio de publicación es relativo a la raíz del repositorio cuando no hay directorio base, y la versión de Node se fija con `NODE_VERSION`. Páginas: [File-based configuration](https://docs.netlify.com/build/configure-builds/file-based-configuration/) y [Manage dependencies](https://docs.netlify.com/build/configure-builds/manage-dependencies/).
@@ -263,7 +261,6 @@ Fechas, direcciones, paginación, feed, plantillas y la vista previa son código
 
 El plan completo, con sus fases, está en `PLAN.md`. Lo que toca a este paquete:
 
-- **Darle a Netlify acceso de lectura a este repositorio privado**, para que cada sitio pueda instalar el generador al construir.
 - **Publicación automática de entradas con fecha futura.** Hoy una entrada futura aparece en la primera construcción posterior a su fecha: si ese día nadie publica nada, no sale. Hace falta una construcción diaria programada.
 - **Probar Netlify en un despliegue real.**
 - **Redirecciones.** Si alguna vez hay que cambiar la dirección de una entrada publicada, la redirección desde la anterior se agrega a mano en el `netlify.toml` o `_redirects` del sitio.
