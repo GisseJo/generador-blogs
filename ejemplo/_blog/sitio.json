@@ -1,0 +1,13 @@
+{
+  "id": "ejemplo",
+  "nombre": "Sitio de ejemplo",
+  "url": "https://ejemplo.test",
+  "idioma": "es",
+  "zona_horaria": "America/Mexico_City",
+  "autora_por_defecto": "Autora de ejemplo",
+  "titulo_blog": "Blog",
+  "descripcion_blog": "Entradas de prueba para revisar el generador.",
+  "imagen_por_defecto": "/imagenes/compartir.svg",
+  "entradas_por_pagina": 10,
+  "texto_blog_vacio": "Todavía no hay entradas."
+}

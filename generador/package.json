@@ -1,0 +1,19 @@
+{
+  "name": "generador-blog",
+  "version": "1.0.0",
+  "description": "Generador común de páginas de blog a partir de entradas en Markdown.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "construir": "node construir.js",
+    "test": "node --test pruebas/"
+  },
+  "dependencies": {
+    "markdown-it": "15.0.3",
+    "markdown-it-footnote": "4.0.0",
+    "yaml": "2.9.1"
+  }
+}

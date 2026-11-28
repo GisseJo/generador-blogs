@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Portada de prueba">
+  <rect width="1200" height="675" fill="#e9e9e9"/>
+  <path d="M0 520 L300 330 L520 470 L800 250 L1200 500 L1200 675 L0 675 Z" fill="#bdbdbd"/>
+  <circle cx="950" cy="160" r="70" fill="#d6d6d6"/>
+  <text x="60" y="100" font-family="sans-serif" font-size="40" fill="#444444">Portada de prueba</text>
+</svg>

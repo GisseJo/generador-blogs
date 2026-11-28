@@ -1,0 +1,19 @@
+/* Variables de la piel del sitio de ejemplo. Neutras a propósito. */
+:root {
+  --blog-fondo: #ffffff;
+  --blog-texto: #222222;
+  --blog-texto-suave: #5c5c5c;
+  --blog-titulos: #111111;
+  --blog-enlace: #1a4fa3;
+  --blog-acento: #444444;
+  --blog-filete: #d6d6d6;
+  --blog-superficie: #f4f4f4;
+  --blog-fuente-titulos: system-ui, sans-serif;
+  --blog-fuente-cuerpo: Georgia, "Times New Roman", serif;
+  --blog-fuente-codigo: ui-monospace, Menlo, Consolas, monospace;
+  --blog-tamano-cuerpo: 18px;
+  --blog-interlineado: 1.6;
+  --blog-ancho-columna: 66ch;
+  --blog-espacio-parrafo: 1.6em;
+  --blog-radio: 6px;
+}

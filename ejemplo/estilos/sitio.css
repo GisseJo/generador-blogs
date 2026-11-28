@@ -1,0 +1,77 @@
+/* Marco del sitio de ejemplo: cabecera, pie y página de inicio. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--blog-fondo);
+  color: var(--blog-texto);
+  font-family: var(--blog-fuente-cuerpo);
+  font-size: var(--blog-tamano-cuerpo);
+  line-height: var(--blog-interlineado);
+}
+
+a {
+  color: var(--blog-enlace);
+}
+
+:focus-visible {
+  outline: 3px solid var(--blog-enlace);
+  outline-offset: 2px;
+}
+
+.ej-cabecera,
+.ej-pie,
+.ej-inicio {
+  max-width: calc(var(--blog-ancho-columna) + 40px);
+  margin: 0 auto;
+  padding: 16px 20px;
+}
+
+.ej-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  border-bottom: 1px solid var(--blog-filete);
+  font-family: var(--blog-fuente-titulos);
+}
+
+.ej-cabecera a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.ej-cabecera nav {
+  display: flex;
+  gap: 20px;
+}
+
+.ej-cabecera__nombre {
+  font-weight: 700;
+  color: var(--blog-titulos);
+  text-decoration: none;
+}
+
+.ej-cabecera [aria-current="page"] {
+  font-weight: 700;
+  text-decoration-thickness: 3px;
+}
+
+.ej-pie {
+  margin-top: 48px;
+  border-top: 1px solid var(--blog-filete);
+  color: var(--blog-texto-suave);
+  font-size: 0.85em;
+}
+
+.ej-inicio h1 {
+  font-family: var(--blog-fuente-titulos);
+  color: var(--blog-titulos);
+  line-height: 1.2;
+}

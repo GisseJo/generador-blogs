@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{titulo_pagina}}</title>
+  {{metadatos}}
+  <link rel="stylesheet" href="/estilos/tokens.css">
+  <link rel="stylesheet" href="/estilos/sitio.css">
+  <link rel="stylesheet" href="/estilos/blog.css">
+</head>
+<body class="{{clase_pagina}}">
+  <header class="ej-cabecera">
+    <a class="ej-cabecera__nombre" href="/">Sitio de ejemplo</a>
+    <nav aria-label="Principal">
+      <a href="/">Inicio</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+    </nav>
+  </header>
+
+  {{contenido}}
+
+  <footer class="ej-pie">
+    <p>Sitio mínimo para probar el generador. No tiene marca.</p>
+  </footer>
+</body>
+</html>
